@@ -8,7 +8,6 @@
 #include "date.h"
 #include "power_history.h"
 
-const char* FIREBASE_HOST = "ddsu666-default-rtdb.firebaseio.com";
 String PATH_MONITOR = String("/devices/") + DEVICE_ID + "/monitoramento-energia.json";
 String PATH_LOGS = String("/devices/") + DEVICE_ID + "/logs-erros.json";
 
