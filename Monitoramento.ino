@@ -5,16 +5,17 @@
 #include "ddsu666.h"
 #include "active_power.h"
 #include "date.h"
+#include "power_history.h"
 
-const char* FIREBASE_HOST = "ddsu666-default-rtdb.firebaseio.com";
+const char* FIREBASE_HOST = "ddsu666-default-rtdb.firebaseio.com/2";
 const char* PATH_MONITOR  = "/monitoramento-energia.json";
 const char* PATH_LOGS     = "/logs-erros.json";
 
-float U = 0.0f, I = 0.0f, PKW = 0.0f, PF = 0.0f, EP = 0.0f, RE = 0.0f, activePowerFirebase = 0.0f;
+float U = 0.0f, I = 0.0f, PKW = 0.0f, PF = 0.0f, EP = 0.0f, RE = 0.0f, activePowerFirebase = 0.0f, activePowerInverter = 0.0f;
 String ultimoErroModbus = "";
 
 unsigned long ultimoEnvio = 0;
-const unsigned long intervaloEnvio = 100000;
+const unsigned long intervaloEnvio = 60000;
 
 String escapeJson(String s) {
   s.replace("\\", "\\\\");
@@ -60,11 +61,9 @@ void enviarMonitoramento(uint8_t leiturasOk) {
               ",\"corrente_a\":" + String(I, 3) +
               ",\"potencia_ativa_kw\":" + String(PKW, 3) +
               ",\"fator_potencia\":" + String(PF, 3) +
-              ",\"active_power\":" + String(EP, 2) +
-              ",\"reverse_power\":" + String(RE, 2) +
               ",\"leituras_ok\":" + String(leiturasOk) +
-              ",\"ultima_atualizacao\":\"" + escapeJson(ultimaAtualizacao) + "\"" +
-              ",\"ultimo_erro\":\"" + escapeJson(ultimoErroModbus) + "\"" +
+              ",\"last_update\":\"" + escapeJson(ultimaAtualizacao) + "\"" +
+              ",\"last_erro\":\"" + escapeJson(ultimoErroModbus) + "\"" +
               ",\"free_heap\":" + String(ESP.getFreeHeap()) +
               ",\"uptime_ms\":" + String(millis()) + "}";
 
@@ -95,5 +94,6 @@ void loop() {
     uint8_t ok = lerDDSU666();
     atualizarActivePower();
     enviarMonitoramento(ok);
+    enviarHistoricoPotencia();
   }
 }
