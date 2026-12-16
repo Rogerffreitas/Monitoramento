@@ -31,6 +31,23 @@ String escapeJson(String s) {
   return s;
 }
 
+String urlEncode(const String& valor) {
+  const char hex[] = "0123456789ABCDEF";
+  String codificado;
+  for (size_t i = 0; i < valor.length(); i++) {
+    uint8_t c = (uint8_t)valor[i];
+    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+        (c >= '0' && c <= '9') || c == '-' || c == '_' || c == '.' || c == '~') {
+      codificado += (char)c;
+    } else {
+      codificado += '%';
+      codificado += hex[(c >> 4) & 0x0F];
+      codificado += hex[c & 0x0F];
+    }
+  }
+  return codificado;
+}
+
 String extrairCampoStringJson(const String& json, const char* campo) {
   String chave = "\"" + String(campo) + "\"";
   int inicio = json.indexOf(chave);
@@ -112,7 +129,7 @@ bool firebaseRefresh() {
   if (firebaseRefreshToken.length() == 0) return false;
 
   String url = String("https://securetoken.googleapis.com/v1/token?key=") + FIREBASE_API_KEY;
-  String payload = "grant_type=refresh_token&refresh_token=" + firebaseRefreshToken;
+  String payload = "grant_type=refresh_token&refresh_token=" + urlEncode(firebaseRefreshToken);
   String resposta;
 
   if (WiFi.status() != WL_CONNECTED) return false;
