@@ -43,41 +43,63 @@ void atualizarActivePower() {
     return;
   }
 
-  String resposta;
-  int code = firebaseReq("GET", caminhoAtivo.c_str(), "", resposta);
+  String response;
+  int code = firebaseReq("GET", caminhoAtivo.c_str(), "", response);
   yield();
 
   if (code != HTTP_CODE_OK) {
-    logErro("FIREBASE_GET", resposta, code);
+    logErro("FIREBASE_GET", response, code);
     return;
   }
 
-  resposta.trim();
-  bool registroExiste = (resposta.length() > 0 && resposta != "null");
+  response.trim();
+  bool registroExiste = (response.length() > 0 && response != "null");
 
-  float meteringAtual = 0.0f;
-  float consumoAtual = 0.0f;
+  float initialMeteringEP = 0.0f;
+  float currentMeteringEP = 0.0f;
+  float initialMeteringRE = 0.0f;
+  float currentMeteringRE = 0.0f;
+  float currentInjectedEnergy = 0.0f;
+  float currentConsumptionEnergy = 0.0f;
 
   if (registroExiste) {
-    if (!extrairCampoFloatActivePower(resposta, "energy_metering", meteringAtual) ||
-        !extrairCampoFloatActivePower(resposta, "energy_consumption", consumoAtual)) {
-      logErro("JSON_PARSE", resposta, -1);
+    if (!extrairCampoFloatActivePower(response, "initial_metering_ep", initialMeteringEP) ||
+        !extrairCampoFloatActivePower(response, "current_metering_ep", currentMeteringEP) ||
+        !extrairCampoFloatActivePower(response, "initial_metering_re", initialMeteringRE) ||
+        !extrairCampoFloatActivePower(response, "current_metering_re", currentMeteringRE) ||
+        !extrairCampoFloatActivePower(response, "energy_injected", currentInjectedEnergy) ||
+        !extrairCampoFloatActivePower(response, "energy_consumption", currentConsumptionEnergy)) {
+      logErro("JSON_PARSE", response, -1);
       return;
     }
   }
 
   String payload = "";
+  String agoraStr = obterDataHoraMinutoAtual();
 
-  // Primeira leitura do dia: define base de medição = EP e consumo inicial = 0
+  // Primeira leitura do dia: define base de medicao = EP e RE, com injecao e consumo iniciais = 0
   if (!registroExiste) {
-    payload = "{\"energy_metering\":" + String(EP, 2) +
-              ",\"energy_consumption\":0.00}";
-  } else if (EP > meteringAtual) {
-    float delta = EP - meteringAtual;
-    float novoConsumo = consumoAtual + delta;
+    payload = "{\"initial_metering_ep\":" + String(EP, 2) +
+              ",\"current_metering_ep\":" + String(EP, 2) +
+              ",\"initial_metering_re\":" + String(RE, 2) +
+              ",\"current_metering_re\":" + String(RE, 2) +
+              ",\"energy_injected\":0.00" +
+              ",\"energy_consumption\":0.00" +
+              ",\"last_update\":\"" + agoraStr + "\"}";
+  } else if (EP > currentMeteringEP) {
+    float resultEP = EP - initialMeteringEP;
+    float resultRE = RE - initialMeteringRE;
+    float rAutoConsumption = 0.0f;
+    float newConsumptionEnergy = resultRE + rAutoConsumption;
+    float newInjectedEnergy = resultEP - resultRE;
 
-    payload = "{\"energy_metering\":" + String(EP, 2) +
-              ",\"energy_consumption\":" + String(novoConsumo, 2) + "}";
+    payload = "{\"initial_metering_ep\":" + String(initialMeteringEP, 2) +
+              ",\"current_metering_ep\":" + String(EP, 2) +
+              ",\"initial_metering_re\":" + String(initialMeteringRE, 2) +
+              ",\"current_metering_re\":" + String(RE, 2) +
+              ",\"energy_injected\":" + String(newInjectedEnergy, 2) +
+              ",\"energy_consumption\":" + String(newConsumptionEnergy, 2) +
+              ",\"last_update\":\"" + agoraStr + "\"}";
   }
 
   if (payload.length() > 0) {
