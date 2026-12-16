@@ -5,6 +5,7 @@
 
 // Dependencias definidas no sketch principal
 extern float EP;
+extern float RE;
 extern int firebaseReq(const char* method, const char* path, const String &payload, String &resposta);
 extern void logErro(const char* origem, const String &msg, int codigo);
 
