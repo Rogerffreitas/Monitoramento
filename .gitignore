@@ -1,0 +1,13 @@
+# Credenciais locais do Firebase (nunca versionar)
+config.h
+
+# Arduino / IDE
+.vscode/
+.idea/
+.DS_Store
+*.swp
+*.bak
+
+# Builds
+build/
+.cache/
