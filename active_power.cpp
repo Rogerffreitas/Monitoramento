@@ -1,6 +1,7 @@
 #include "active_power.h"
 #include <ESP8266HTTPClient.h>
 #include "date.h"
+#include "config.h"
 
 bool obterCaminhoActivePower(String &caminhoOut) {
   String dataFormatada;
@@ -8,7 +9,7 @@ bool obterCaminhoActivePower(String &caminhoOut) {
     return false;
   }
 
-  caminhoOut = "/active-power/" + dataFormatada + ".json";
+  caminhoOut = String("/devices/") + DEVICE_ID + "/active-power/" + dataFormatada + ".json";
   return true;
 }
 
