@@ -2,6 +2,7 @@
 #include <ESP8266HTTPClient.h>
 #include <time.h>
 #include "date.h"
+#include "config.h"
 
 namespace {
   bool obterCaminhoPowerHistory(String& caminhoOut) {
@@ -10,7 +11,7 @@ namespace {
       return false;
     }
 
-    caminhoOut = "/power-history/" + dataFormatada + ".json";
+    caminhoOut = String("/devices/") + DEVICE_ID + "/power-history/" + dataFormatada + ".json";
     return true;
   }
 
@@ -22,7 +23,6 @@ namespace {
 }
 
 void enviarHistoricoPotencia() {
-
   String caminho;
   if (!obterCaminhoPowerHistory(caminho)) {
     return;
@@ -35,8 +35,6 @@ void enviarHistoricoPotencia() {
   } else {
     chaveHora = "sem_ntp_" + String(millis() / 1000UL);
   }
-
-  String lastUpdate = obterDataHoraMinutoAtual();
 
   String payload = "{\"" + chaveHora + "\":{" +
                    "\"potencia\":" + String(PKW, 3) + "," +
