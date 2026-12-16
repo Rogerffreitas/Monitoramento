@@ -75,7 +75,17 @@ A inclusão de `device-writers` na regra de leitura do nó `devices/$deviceId` �
 
 > Antes de substituir as regras atuais, confira se elas contêm outras permissões necessárias ao seu sistema. As regras acima são um modelo completo para os caminhos descritos neste projeto.
 
-## 4. Caminhos usados pelo firmware
+## 4. Organização dos arquivos
+
+- `Monitoramento.ino`: inicialização, ciclo principal e montagem do registro de monitoramento.
+- `firebase.h / firebase.cpp`: função compartilhada `firebaseReq()` para chamadas autenticadas ao Realtime Database.
+- `firebase_auth.h / firebase_auth.cpp`: login por e-mail/senha, armazenamento em memória dos tokens e renovação automática.
+- `active_power.cpp`: leitura e atualização dos dados diários de energia.
+- `power_history.cpp`: gravação do histórico de potência.
+
+Os módulos `active_power.cpp` e `power_history.cpp` usam a mesma declaração de `firebaseReq()` em `firebase.h`. A lógica de autenticação fica isolada em `firebase_auth.cpp`.
+
+## 5. Caminhos usados pelo firmware
 
 - `/devices/{DEVICE_ID}/monitoramento-energia`
 - `/devices/{DEVICE_ID}/active-power/{DD-MM-AAAA}`
@@ -84,11 +94,11 @@ A inclusão de `device-writers` na regra de leitura do nó `devices/$deviceId` �
 
 A autenticação usa Firebase Authentication REST (`signInWithPassword`) e renova o ID token com o refresh token. O ID token é enviado nas requisições ao Realtime Database como parâmetro `auth`.
 
-## 5. Dados antigos
+## 6. Dados antigos
 
 O firmware não apaga nem migra os registros antigos que estavam em `/2`. Se houver histórico que precise permanecer disponível no app, faça a migração dos dados antigos para `/devices/{DEVICE_ID}` antes de desativar o caminho antigo.
 
-## 6. Hardware e comportamento preservados
+## 7. Hardware e comportamento preservados
 
 - Leitura DDSU666 via Modbus.
 - Intervalo de envio de 60 segundos.
